@@ -176,16 +176,17 @@ function renderX(){
 }
 function render(){
  renderX();
- const v=partes(),n=membros.length;
+ const v=partes(),n=membros.length,vr=v.map(c=>Math.ceil(c/100)*100);
  $("fQtd").textContent=n;
- const mn=n?Math.min(...v):0,mx=n?Math.max(...v):0;
+ const mn=n?Math.min(...vr):0,mx=n?Math.max(...vr):0;
  $("fPP").textContent=!n?"-":mn===mx?brl(mx):brl(mn)+" a "+brl(mx);
  $("fPPl").textContent=n&&mn!==mx?"Por pessoa (varia)":"Por pessoa";
- let rec=0;membros.forEach((m,i)=>{if(m.pago)rec+=v[i]});
- $("pBar").style.width=(n?rec/TOTAL*100:0)+"%";
+ let rec=0;membros.forEach((m,i)=>{if(m.pago)rec+=vr[i]});
+ const semV=n?v.semNinguem.reduce((a,g)=>a+g.v,0):TOTAL,meta=vr.reduce((a,c)=>a+c,0)+semV;
+ $("pBar").style.width=(meta?Math.min(100,rec/meta*100):0)+"%";
  $("pRec").textContent="Recebido "+brl(rec);
- $("pFal").textContent="Falta "+brl(n?TOTAL-rec:TOTAL);
- const sn=n?v.semNinguem:[];$("nota").innerHTML=(sn.length?`<span class="warn">${sn.map(g=>g.t+" ("+brl(g.v)+")").join(", ")} sem nenhum integrante marcado: esse valor não está sendo dividido.</span> `:"")+(n?"Cada nota é dividida igualmente só entre quem está marcado nela. O 51 Ice (R$ 41,94, da nota 1) é dividido só entre quem marcou 51 Ice; sem ninguém marcado, ele sai do total. O centavo que sobrar vai para os primeiros da lista.":"");
+ $("pFal").textContent="Falta "+brl(meta-rec);
+ const sn=n?v.semNinguem:[];$("nota").innerHTML=(sn.length?`<span class="warn">${sn.map(g=>g.t+" ("+brl(g.v)+")").join(", ")} sem nenhum integrante marcado: esse valor não está sendo dividido.</span> `:"")+(n?"Cada nota é dividida igualmente só entre quem está marcado nela. O 51 Ice (R$ 41,94, da nota 1) é dividido só entre quem marcou 51 Ice; sem ninguém marcado, ele sai do total. Os valores de cada pessoa são arredondados para cima, para o real inteiro."+(meta>TOTAL?` Com o arredondamento, a arrecadação fica em ${brl(meta)}, ${brl(meta-TOTAL)} acima do total.`:""):"");
  const ul=$("lista"),focused=document.activeElement;
  if(loaded&&!n){ul.innerHTML='<li class="empty">Nenhum integrante ainda. Adicione o primeiro nome acima.</li>';return}
  const ids=new Set(membros.map(m=>m.id));
@@ -197,7 +198,7 @@ function render(){
    li.querySelector(".nm").id="nm-"+m.id;const pc=li.querySelector("label.ck input");pc.id="pg-"+m.id;pc.classList.add("pgc")}
   if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);
   const nm=li.querySelector(".nm");if(nm!==focused)nm.value=m.nome;
-  li.querySelector(".val").textContent=brl(v[i]);
+  li.querySelector(".val").textContent=brl(vr[i]);li.querySelector(".val").title="Valor exato: "+brl(v[i]);
   li.querySelectorAll(".nts label").forEach(l=>{const on=temN(m,l.dataset.k);l.querySelector("input").checked=on;l.classList.toggle("on",on)});
   li.querySelector(".det").innerHTML=v.det[i].length?v.det[i].map(([k,q])=>`<span>${rot(k)}: <b>${brl(q)}</b></span>`).join(""):"<span>Nenhum check marcado</span>";
   const ck=li.querySelector("label.ck input"),lb=li.querySelector("label.ck");
