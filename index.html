@@ -163,14 +163,14 @@ function temN(m,k){if(OPT[k])return Array.isArray(m.notas)&&m.notas.includes(OPT
 function partes(){
  const v=membros.map(()=>0),det=membros.map(()=>[]),semNinguem=[];
  grupos().forEach(g=>{const idx=membros.map((m,i)=>temN(m,g.k)?i:-1).filter(i=>i>=0);
-  if(!idx.length){if(g.v>0)semNinguem.push(g);return}
+  if(!idx.length){if(g.v>0&&g.k!=="ice")semNinguem.push(g);return}
   const b=Math.floor(g.v/idx.length),r=g.v-b*idx.length;idx.forEach((i,j)=>{const q=b+(j<r?1:0);v[i]+=q;det[i].push([g.k,q])})});
  v.semNinguem=semNinguem;v.det=det;return v}
 
 function renderX(){
- const ex=extras.reduce((a,x)=>a+x.valor,0);TOTAL=NT+TT+ex;
+ const ex=extras.reduce((a,x)=>a+x.valor,0);TOTAL=NT+TT+ex-(membros.some(m=>temN(m,"ice"))?0:ICE);
  $("fTot").textContent=brl(TOTAL);
- $("fSub").textContent="Notas "+brl(NT)+" + travessias "+brl(TT)+(ex?" + avulsos "+brl(ex):"");
+ const semIce=!membros.some(m=>temN(m,"ice"));$("fSub").textContent="Notas "+brl(NT-(semIce?ICE:0))+(semIce?" (sem 51 Ice)":"")+" + travessias "+brl(TT)+(ex?" + avulsos "+brl(ex):"");
  const ul=$("extras");
  ul.innerHTML=extras.length?extras.map(x=>`<li class="m x" data-id="${esc(x.id)}"><span class="nmx">${esc(x.qtd)} x ${esc(x.desc)}</span><span class="val">${brl(x.valor)}</span><button type="button" class="ghost" aria-label="Remover ${esc(x.desc)}">Remover</button></li>`).join(""):'<li class="empty">Nenhum item avulso.</li>';
 }
@@ -185,7 +185,7 @@ function render(){
  $("pBar").style.width=(n?rec/TOTAL*100:0)+"%";
  $("pRec").textContent="Recebido "+brl(rec);
  $("pFal").textContent="Falta "+brl(n?TOTAL-rec:TOTAL);
- const sn=n?v.semNinguem:[];$("nota").innerHTML=(sn.length?`<span class="warn">${sn.map(g=>g.t+" ("+brl(g.v)+")").join(", ")} sem nenhum integrante marcado: esse valor não está sendo dividido.</span> `:"")+(n?"Cada nota é dividida igualmente só entre quem está marcado nela. O 51 Ice (R$ 41,94, da nota 1) é dividido só entre quem marcou 51 Ice. O centavo que sobrar vai para os primeiros da lista.":"");
+ const sn=n?v.semNinguem:[];$("nota").innerHTML=(sn.length?`<span class="warn">${sn.map(g=>g.t+" ("+brl(g.v)+")").join(", ")} sem nenhum integrante marcado: esse valor não está sendo dividido.</span> `:"")+(n?"Cada nota é dividida igualmente só entre quem está marcado nela. O 51 Ice (R$ 41,94, da nota 1) é dividido só entre quem marcou 51 Ice; sem ninguém marcado, ele sai do total. O centavo que sobrar vai para os primeiros da lista.":"");
  const ul=$("lista"),focused=document.activeElement;
  if(loaded&&!n){ul.innerHTML='<li class="empty">Nenhum integrante ainda. Adicione o primeiro nome acima.</li>';return}
  const ids=new Set(membros.map(m=>m.id));
