@@ -103,7 +103,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   <form id="fExt">
    <input type="text" id="exDesc" placeholder="Descrição do item" autocomplete="off" maxlength="60" aria-label="Descrição do item">
    <input type="text" id="exQtd" placeholder="Qtd" value="1" autocomplete="off" maxlength="10" aria-label="Quantidade" style="flex:0 1 90px">
-   <input type="text" id="exVal" placeholder="Valor total, ex.: 12,50" inputmode="decimal" autocomplete="off" maxlength="12" aria-label="Valor do item" style="flex:0 1 160px">
+   <input type="text" id="exVal" placeholder="Valor total, ex.: 12,50" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Valor do item" style="flex:0 1 160px">
    <button type="submit">Adicionar item</button>
   </form>
   <p class="status" id="stx"></p>
@@ -209,6 +209,7 @@ async function removerX(id){
  try{await colX.doc(id).delete()}catch(e){$("stx").textContent="Não foi possível remover o item. Tente de novo."}
 }
 function parseV(t){t=String(t).replace(/R\$|\s/g,"");if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");if(!/^\d+(\.\d{1,2})?$/.test(t))return 0;return Math.round(parseFloat(t)*100)}
+$("exVal").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").replace(/^0+/,"").slice(0,9);e.target.value=d?brl(+d).slice(3):"";});
 $("fExt").addEventListener("submit",e=>{
  e.preventDefault();if(!loaded)return;
  const desc=$("exDesc").value.trim().slice(0,60),valor=parseV($("exVal").value);
