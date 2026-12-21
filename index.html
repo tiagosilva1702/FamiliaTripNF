@@ -26,6 +26,9 @@ header p{margin:6px 0 0;color:#d9f1ef}
 .fig span{font-size:14px;display:block}
 .prog{margin-top:18px;background:rgba(255,255,255,.2);border-radius:99px;height:14px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.pix{margin-top:18px;background:#fff;color:#12282b;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.pix div{flex:1 1 200px}.pix small{display:block;font-size:13px;color:#4b6266}.pix b{font:800 22px/1.2 "Baloo 2",sans-serif}
+.pix button{background:var(--sun);color:#1d1600}
 .progt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin-top:6px;color:#e5f6f4}
 form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 input[type=text]{flex:1 1 220px;font:16px Inter,sans-serif;padding:10px 14px;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
@@ -79,6 +82,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
   </div>
   <div class="prog"><i id="pBar"></i></div>
   <div class="progt"><span id="pRec">Recebido R$ 0,00</span><span id="pFal">Falta R$ 0,00</span></div>
+  <div class="pix"><div><small>Pix para pagamento · Tiago Silva · chave celular</small><b id="pixKey">(71) 98719-2606</b></div><button type="button" id="pixBtn">Copiar chave</button></div>
  </div>
 </header>
 
@@ -210,6 +214,9 @@ async function removerX(id){
 }
 function parseV(t){t=String(t).replace(/R\$|\s/g,"");if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");if(!/^\d+(\.\d{1,2})?$/.test(t))return 0;return Math.round(parseFloat(t)*100)}
 $("exVal").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").replace(/^0+/,"").slice(0,9);e.target.value=d?brl(+d).slice(3):"";});
+$("pixBtn").addEventListener("click",async()=>{const k="71987192606",b=$("pixBtn");let ok=false;
+ try{await navigator.clipboard.writeText(k);ok=true}catch(e){try{const t=document.createElement("textarea");t.value=k;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();ok=document.execCommand("copy");t.remove()}catch(e2){}}
+ b.textContent=ok?"Chave copiada":"Copie: 71987192606";setTimeout(()=>b.textContent="Copiar chave",2500)});
 $("fExt").addEventListener("submit",e=>{
  e.preventDefault();if(!loaded)return;
  const desc=$("exDesc").value.trim().slice(0,60),valor=parseV($("exVal").value);
