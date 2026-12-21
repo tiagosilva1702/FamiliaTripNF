@@ -139,8 +139,8 @@ const NOTAS=[
 ];
 const NT=NOTAS.reduce((s,x)=>s+x.it.reduce((a,i)=>a+i[3],0),0);
 const TRAVS=[
- {k:"t1",t:"Travessia 1",info:"Ferry Boat · 18/12/26 13:38 · São Joaquim (Salvador) para Bom Despacho (Itaparica) · Crédito",it:[["Veículo de passeio (Chevrolet Onix)",6470],["1 x Motorista",0],["2 x Passageiro",1440],["Taxa hora marcada presencial",2373]]},
- {k:"t2",t:"Travessia 2",info:"Ferry Boat · 20/12/26 18:47 · Bom Despacho (Itaparica) para São Joaquim (Salvador) · Crédito",it:[["Veículo de passeio (Chevrolet Onix)",9170],["1 x Motorista",0],["4 x Passageiro",3800]]}
+ {k:"t1",t:"Ferry 1",info:"Ferry Boat · 18/12/26 13:38 · São Joaquim (Salvador) para Bom Despacho (Itaparica) · Crédito",it:[["Veículo de passeio (Chevrolet Onix)",6470],["1 x Motorista",0],["2 x Passageiro",1440],["Taxa hora marcada presencial",2373]]},
+ {k:"t2",t:"Ferry 2",info:"Ferry Boat · 20/12/26 18:47 · Bom Despacho (Itaparica) para São Joaquim (Salvador) · Crédito",it:[["Veículo de passeio (Chevrolet Onix)",9170],["1 x Motorista",0],["4 x Passageiro",3800]]}
 ];
 TRAVS.forEach(x=>x.v=x.it.reduce((a,i)=>a+i[1],0));
 const TT=TRAVS.reduce((a,x)=>a+x.v,0);
@@ -156,9 +156,9 @@ const LS="confra-membros-v1",LSX="confra-extras-v1";
 
 const KEYS=["1","2","3","x","ice","t1","t2"];const OPT={ice:"com-ice",t1:"t1",t2:"t2"};
 const ICE=NOTAS[0].it.filter(i=>/^51 Ice/.test(i[0])).reduce((a,i)=>a+i[3],0);
-const rot=k=>k==="x"?"Avulsos":k==="ice"?"51 Ice":k[0]==="t"?TRAVS.find(x=>x.k===k).t:"Nota "+k;
+const rot=k=>k==="x"?"Avulsos":k==="ice"?"51 Ice":k[0]==="t"?TRAVS.find(x=>x.k===k).t:"NF"+k;
 function arr(m,k,on){const cur=KEYS.filter(x=>!OPT[x]&&(x===k?on:temN(m,x)));for(const o in OPT)if(o===k?on:temN(m,o))cur.push(OPT[o]);return cur}
-function grupos(){return NOTAS.map(x=>({k:String(x.n),t:"Nota "+x.n,v:x.it.reduce((a,i)=>a+i[3],0)-(x.n===1?ICE:0)})).concat([{k:"x",t:"Avulsos",v:extras.reduce((a,x)=>a+x.valor,0)},{k:"ice",t:"51 Ice",v:ICE}].concat(TRAVS.map(x=>({k:x.k,t:x.t,v:x.v}))))}
+function grupos(){return NOTAS.map(x=>({k:String(x.n),t:"NF"+x.n,v:x.it.reduce((a,i)=>a+i[3],0)-(x.n===1?ICE:0)})).concat([{k:"x",t:"Avulsos",v:extras.reduce((a,x)=>a+x.valor,0)},{k:"ice",t:"51 Ice",v:ICE}].concat(TRAVS.map(x=>({k:x.k,t:x.t,v:x.v}))))}
 function temN(m,k){if(OPT[k])return Array.isArray(m.notas)&&m.notas.includes(OPT[k]);if(!Array.isArray(m.notas))return true;return m.notas.includes(k)}
 function partes(){
  const v=membros.map(()=>0),det=membros.map(()=>[]),semNinguem=[];
