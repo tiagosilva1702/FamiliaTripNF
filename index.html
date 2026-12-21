@@ -48,6 +48,8 @@ label.ck input{width:20px;height:20px;accent-color:var(--sea);margin:0}
 .nts label.on{background:var(--sea2);border-color:var(--sea);color:var(--ink)}
 .nts input{width:18px;height:18px;accent-color:var(--sea);margin:0}
 .det{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;padding-left:4px;font-size:14px;color:var(--mut)}.det b{color:var(--ink);font-weight:600}
+li.m.xe{display:flex;flex-wrap:wrap;gap:8px}li.m.xe input.ed{flex:1 1 120px;font:16px Inter,sans-serif;padding:8px 12px;min-height:44px;border:2px solid var(--sea);border-radius:10px;background:var(--card);color:var(--ink)}
+.acts{display:flex;gap:2px}
 .warn{color:var(--red);font-weight:600}
 label.ck.pg{border-color:var(--ok);color:var(--ok);background:var(--sea2)}
 .empty{padding:26px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:14px}
@@ -151,7 +153,7 @@ const $=i=>document.getElementById(i);
 $("travs").innerHTML=TRAVS.map(x=>`<h2${x.k==="t1"?"":' style="margin-top:28px"'}>${x.t}</h2><p class="note" style="margin:0 0 14px">${x.info}. Dividida só entre quem marcar ${x.t}.</p><div class="scroll" style="padding:0"><table><thead><tr><th>Item</th><th class="n">Valor</th></tr></thead><tbody>${x.it.map(i=>`<tr><td>${i[0]}</td><td class="n">${brl(i[1])}</td></tr>`).join("")}</tbody><tfoot><tr><th>Total</th><th class="n">${brl(x.v)}</th></tr></tfoot></table></div>`).join("");
 $("notas").innerHTML=NOTAS.map(x=>{const t=x.it.reduce((a,i)=>a+i[3],0);return `<details><summary><span>Nota ${x.n} · ${x.loja} · ${x.pag}</span><span>${brl(t)}</span></summary><div class="scroll"><table><thead><tr><th>Item</th><th class="n">Qtd</th><th class="n">Unit.</th><th class="n">Total</th></tr></thead><tbody>${x.it.map(i=>`<tr><td>${i[0]}</td><td class="n">${i[1]}</td><td class="n">${brl(i[2])}</td><td class="n">${brl(i[3])}</td></tr>`).join("")}</tbody></table></div></details>`}).join("");
 
-let membros=[],extras=[],db=null,col=null,colX=null,local=false,loaded=false,TOTAL=NT+TT;
+let editX=null,membros=[],extras=[],db=null,col=null,colX=null,local=false,loaded=false,TOTAL=NT+TT;
 const LS="confra-membros-v1",LSX="confra-extras-v1";
 
 const KEYS=["1","2","3","x","ice","t1","t2"];const OPT={ice:"com-ice",t1:"t1",t2:"t2"};
@@ -172,7 +174,8 @@ function renderX(){
  $("fTot").textContent=brl(TOTAL);
  const semIce=!membros.some(m=>temN(m,"ice"));$("fSub").textContent="Notas "+brl(NT-(semIce?ICE:0))+(semIce?" (sem 51 Ice)":"")+" + travessias "+brl(TT)+(ex?" + avulsos "+brl(ex):"");
  const ul=$("extras");
- ul.innerHTML=extras.length?extras.map(x=>`<li class="m x" data-id="${esc(x.id)}"><span class="nmx">${esc(x.qtd)} x ${esc(x.desc)}</span><span class="val">${brl(x.valor)}</span><button type="button" class="ghost" aria-label="Remover ${esc(x.desc)}">Remover</button></li>`).join(""):'<li class="empty">Nenhum item avulso.</li>';
+ if(editX&&ul.contains(document.activeElement)&&extras.some(x=>x.id===editX))return;
+ ul.innerHTML=extras.length?extras.map(x=>x.id===editX?`<li class="m xe" data-id="${esc(x.id)}"><input type="text" class="ed" id="ed-desc" maxlength="60" value="${esc(x.desc)}" aria-label="Descrição"><input type="text" class="ed" id="ed-qtd" maxlength="10" value="${esc(x.qtd)}" aria-label="Quantidade" style="max-width:90px"><input type="text" class="ed" id="ed-val" inputmode="numeric" maxlength="12" value="${brl(x.valor).slice(3)}" aria-label="Valor total" style="max-width:150px"><button type="button" class="okx">Salvar</button><button type="button" class="ghost cx">Cancelar</button></li>`:`<li class="m x" data-id="${esc(x.id)}"><span class="nmx">${esc(x.qtd)} x ${esc(x.desc)}</span><span class="val">${brl(x.valor)}</span><span class="acts"><button type="button" class="ghost edx" aria-label="Editar ${esc(x.desc)}">Editar</button><button type="button" class="ghost rmx" aria-label="Remover ${esc(x.desc)}">Remover</button></span></li>`).join(""):'<li class="empty">Nenhum item avulso.</li>';
 }
 function render(){
  renderX();
@@ -222,7 +225,7 @@ async function remover(id){
 }
 
 async function salvarX(x){
- if(local){extras.push(x);extras.sort((a,b)=>a.criado-b.criado);saveLocal();render();return}
+ if(local){extras=extras.filter(y=>y.id!==x.id);extras.push(x);extras.sort((a,b)=>a.criado-b.criado);saveLocal();render();return}
  try{await colX.doc(x.id).set({desc:x.desc,qtd:x.qtd||"1",valor:x.valor,criado:x.criado})}catch(e){$("stx").textContent="Não foi possível salvar o item. Tente de novo."}
 }
 async function removerX(id){
@@ -247,9 +250,21 @@ $("fExt").addEventListener("submit",e=>{
  salvarX(x);
 });
 $("extras").addEventListener("click",e=>{
- const b=e.target.closest(".ghost");if(!b)return;const li=b.closest("li");const x=extras.find(y=>y.id===li.dataset.id);if(!x)return;
- removerX(x.id);toast(x.desc+" removido.",{...x,_x:1});
+ const b=e.target.closest("button");if(!b)return;const li=b.closest("li");const x=extras.find(y=>y.id===li.dataset.id);if(!x)return;
+ if(b.classList.contains("rmx")){removerX(x.id);toast(x.desc+" removido.",{...x,_x:1});return}
+ if(b.classList.contains("edx")){editX=x.id;$("stx").textContent="";render();$("ed-desc").focus();return}
+ if(b.classList.contains("cx")){editX=null;b.blur();render();return}
+ if(b.classList.contains("okx")){
+  const desc=$("ed-desc").value.trim().slice(0,60),qtd=$("ed-qtd").value.trim().slice(0,10)||"1",valor=parseV($("ed-val").value);
+  if(!desc){$("stx").textContent="Informe a descrição do item.";return}
+  if(!valor){$("stx").textContent="Informe um valor válido, por exemplo 12,50.";return}
+  $("stx").textContent="";const nx={...x,desc,qtd,valor};editX=null;b.blur();
+  if(!local){extras=extras.map(y=>y.id===x.id?nx:y);render()}
+  salvarX(nx);
+ }
 });
+$("extras").addEventListener("input",e=>{if(e.target.id==="ed-val"){const d=e.target.value.replace(/\D/g,"").replace(/^0+/,"").slice(0,9);e.target.value=d?brl(+d).slice(3):""}});
+$("extras").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("ed")){e.preventDefault();$("extras").querySelector(".okx")?.click()}if(e.key==="Escape"&&e.target.classList.contains("ed"))$("extras").querySelector(".cx")?.click()});
 
 let tt=null,undoM=null;
 function toast(msg,m){$("tMsg").textContent=msg;undoM=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000)}
