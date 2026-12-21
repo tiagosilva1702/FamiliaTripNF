@@ -47,6 +47,7 @@ label.ck input{width:20px;height:20px;accent-color:var(--sea);margin:0}
 .nts label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;cursor:pointer;white-space:nowrap;color:var(--mut)}
 .nts label.on{background:var(--sea2);border-color:var(--sea);color:var(--ink)}
 .nts input{width:18px;height:18px;accent-color:var(--sea);margin:0}
+.det{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;padding-left:4px;font-size:14px;color:var(--mut)}.det b{color:var(--ink);font-weight:600}
 .warn{color:var(--red);font-weight:600}
 label.ck.pg{border-color:var(--ok);color:var(--ok);background:var(--sea2)}
 .empty{padding:26px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:14px}
@@ -149,11 +150,11 @@ function arr(m,k,on){const cur=KEYS.filter(x=>x!=="ice"&&(x===k?on:temN(m,x)));i
 function grupos(){return NOTAS.map(x=>({k:String(x.n),t:"Nota "+x.n,v:x.it.reduce((a,i)=>a+i[3],0)-(x.n===1?ICE:0)})).concat([{k:"x",t:"Avulsos",v:extras.reduce((a,x)=>a+x.valor,0)},{k:"ice",t:"51 Ice",v:ICE}])}
 function temN(m,k){if(k==="ice")return Array.isArray(m.notas)&&m.notas.includes("com-ice");if(!Array.isArray(m.notas))return true;return m.notas.includes(k)}
 function partes(){
- const v=membros.map(()=>0),semNinguem=[];
+ const v=membros.map(()=>0),det=membros.map(()=>[]),semNinguem=[];
  grupos().forEach(g=>{const idx=membros.map((m,i)=>temN(m,g.k)?i:-1).filter(i=>i>=0);
   if(!idx.length){if(g.v>0)semNinguem.push(g);return}
-  const b=Math.floor(g.v/idx.length),r=g.v-b*idx.length;idx.forEach((i,j)=>v[i]+=b+(j<r?1:0))});
- v.semNinguem=semNinguem;return v}
+  const b=Math.floor(g.v/idx.length),r=g.v-b*idx.length;idx.forEach((i,j)=>{const q=b+(j<r?1:0);v[i]+=q;det[i].push([g.k,q])})});
+ v.semNinguem=semNinguem;v.det=det;return v}
 
 function renderX(){
  const ex=extras.reduce((a,x)=>a+x.valor,0);TOTAL=NT+ex;
@@ -181,12 +182,13 @@ function render(){
  membros.forEach((m,i)=>{
   let li=ul.querySelector(`li[data-id="${CSS.escape(m.id)}"]`);
   if(!li){li=document.createElement("li");li.className="m";li.dataset.id=m.id;
-   li.innerHTML=`<input class="nm" type="text" maxlength="40" aria-label="Nome"><span class="val"></span><label class="ck"><input type="checkbox"><span></span></label><button type="button" class="ghost" aria-label="Remover">Remover</button><div class="nts">${KEYS.map(k=>`<label data-k="${k}"><input type="checkbox" class="ntc" data-k="${k}" id="nt${k}-${esc(m.id)}"><span>${rot(k)}</span></label>`).join("")}</div>`;
+   li.innerHTML=`<input class="nm" type="text" maxlength="40" aria-label="Nome"><span class="val"></span><label class="ck"><input type="checkbox"><span></span></label><button type="button" class="ghost" aria-label="Remover">Remover</button><div class="nts">${KEYS.map(k=>`<label data-k="${k}"><input type="checkbox" class="ntc" data-k="${k}" id="nt${k}-${esc(m.id)}"><span>${rot(k)}</span></label>`).join("")}</div><div class="det"></div>`;
    li.querySelector(".nm").id="nm-"+m.id;const pc=li.querySelector("label.ck input");pc.id="pg-"+m.id;pc.classList.add("pgc")}
   if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);
   const nm=li.querySelector(".nm");if(nm!==focused)nm.value=m.nome;
   li.querySelector(".val").textContent=brl(v[i]);
   li.querySelectorAll(".nts label").forEach(l=>{const on=temN(m,l.dataset.k);l.querySelector("input").checked=on;l.classList.toggle("on",on)});
+  li.querySelector(".det").innerHTML=v.det[i].length?v.det[i].map(([k,q])=>`<span>${rot(k)}: <b>${brl(q)}</b></span>`).join(""):"<span>Nenhum check marcado</span>";
   const ck=li.querySelector("label.ck input"),lb=li.querySelector("label.ck");
   ck.checked=!!m.pago;lb.classList.toggle("pg",!!m.pago);lb.querySelector("span").textContent="Pago";
   li.querySelector(".ghost").setAttribute("aria-label","Remover "+m.nome);
