@@ -14,6 +14,7 @@ Horários no fuso de Salvador (UTC-3).
 
 | Versão | Data | Commit | Alteração |
 |---|---|---|---|
+| v15 | 21/12/2026 14:05 | [fef537c](https://github.com/tiagosilva1702/FamiliaTripNF/commit/fef537c) | Permite editar itens avulsos |
 | v14 | 21/12/2026 11:19 | [afd6bec](https://github.com/tiagosilva1702/FamiliaTripNF/commit/afd6bec) | Renomeia Ferry 1 e 2 para Ferry Ida e Ferry Volta |
 | v13 | 21/12/2026 11:17 | [52dfb35](https://github.com/tiagosilva1702/FamiliaTripNF/commit/52dfb35) | Renomeia checks para NF1-NF3 e travessias para Ferry 1 e Ferry 2 |
 | v12 | 21/12/2026 11:14 | [ec2ae99](https://github.com/tiagosilva1702/FamiliaTripNF/commit/ec2ae99) | Arredonda cada parte para cima no centavo, igual para todos |
@@ -45,4 +46,5 @@ Horários no fuso de Salvador (UTC-3).
 
 | Arquivo | Conteúdo |
 |---|---|
+| [2026-12-21_1405_dados.json](dados/2026-12-21_1405_dados.json) | 12 integrantes e 2 itens avulsos (v15) |
 | [2026-12-21_1203_dados.json](dados/2026-12-21_1203_dados.json) | 12 integrantes e 2 itens avulsos (Firestore) |

@@ -1,0 +1,173 @@
+{
+ "gerado_em": "2026-12-21T14:05:07-03:00",
+ "versao": "v15",
+ "membros": [
+  {
+   "id": "mmxx75lyvb3td",
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x",
+    "t1",
+    "t2"
+   ],
+   "nome": "Tiago",
+   "pago": true,
+   "criado": 1797852830071
+  },
+  {
+   "id": "mmxx75qlefnsl",
+   "criado": 1797852836066,
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x"
+   ],
+   "nome": "Rosi",
+   "pago": true
+  },
+  {
+   "id": "mmxx75vdycb37",
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x"
+   ],
+   "criado": 1797852842278,
+   "nome": "Calebe",
+   "pago": false
+  },
+  {
+   "id": "mmxx75ycpg1k7",
+   "nome": "Gabi",
+   "pago": false,
+   "criado": 1797852846121,
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x",
+    "com-ice"
+   ]
+  },
+  {
+   "id": "mmxx760u04i2l",
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x",
+    "t1",
+    "t2"
+   ],
+   "criado": 1797852849336,
+   "pago": true,
+   "nome": "Lean"
+  },
+  {
+   "id": "mmxx762tn16iq",
+   "nome": "Daí",
+   "pago": true,
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x",
+    "t1",
+    "t2"
+   ],
+   "criado": 1797852851915
+  },
+  {
+   "id": "mmxx765lwn2zj",
+   "nome": "Ilana",
+   "pago": true,
+   "criado": 1797852855524,
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x",
+    "t2"
+   ]
+  },
+  {
+   "id": "mmxx76ah0jr9l",
+   "nome": "Mila",
+   "pago": true,
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x",
+    "t2"
+   ],
+   "criado": 1797852861828
+  },
+  {
+   "id": "mmxx76dd6rccm",
+   "nome": "Nick",
+   "pago": true,
+   "criado": 1797852865578,
+   "notas": [
+    "2",
+    "3",
+    "x"
+   ]
+  },
+  {
+   "id": "mmxx76g3p463q",
+   "notas": [
+    "2",
+    "3",
+    "x"
+   ],
+   "criado": 1797852869125,
+   "nome": "Leilane",
+   "pago": true
+  },
+  {
+   "id": "mmxx76n903ppr",
+   "criado": 1797852878388,
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x"
+   ],
+   "nome": "Jamile",
+   "pago": true
+  },
+  {
+   "id": "mmxx76sxbwij2",
+   "notas": [
+    "1",
+    "2",
+    "3",
+    "x"
+   ],
+   "criado": 1797852885743,
+   "nome": "Mari",
+   "pago": true
+  }
+ ],
+ "extras": [
+  {
+   "id": "xmxx79rn9fhka",
+   "desc": "Lavagem do carro",
+   "criado": 1797853024053,
+   "qtd": "1",
+   "valor": 4500
+  },
+  {
+   "id": "xmxx7abwil6jy",
+   "qtd": "1",
+   "desc": "Combustível",
+   "criado": 1797853050306,
+   "valor": 12000
+  }
+ ]
+}
