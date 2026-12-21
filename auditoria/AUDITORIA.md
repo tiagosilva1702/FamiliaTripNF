@@ -1,6 +1,6 @@
 # Auditoria do app Divisão da confra
 
-Registro de todas as alterações do app. Cada alteração gera uma nova versão, com cópia completa dos arquivos em `versoes/` e, quando os dados mudam de forma relevante, um backup em `dados/`.
+Registro de todas as alterações do app. Cada alteração gera uma nova versão. Só as **5 últimas versões** ficam com cópia completa em `versoes/`, e só os 5 últimos backups ficam em `dados/`. As versões mais antigas continuam no histórico abaixo e podem ser recuperadas pelo link do commit no GitHub.
 
 Horários no fuso de Salvador (UTC-3).
 
