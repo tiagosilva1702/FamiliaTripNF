@@ -117,11 +117,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 </section>
 
 <section class="band">
- <div class="wrap">
-  <h2>Travessia 1</h2>
-  <p class="note" style="margin:0 0 14px">Ferry Boat · Internacional Travessias · 18/12/26 13:38 · São Joaquim (Salvador) para Bom Despacho (Itaparica) · Crédito. Dividida só entre quem marcar Travessia 1.</p>
-  <div class="scroll" style="padding:0"><table><thead><tr><th>Item</th><th class="n">Valor</th></tr></thead><tbody id="travBody"></tbody><tfoot><tr><th>Total</th><th class="n" id="travTot"></th></tr></tfoot></table></div>
- </div>
+ <div class="wrap" id="travs"></div>
 </section>
 
 <section class="band items">
@@ -142,24 +138,27 @@ const NOTAS=[
  {n:3,loja:"Mercado Preço Único",pag:"Crédito",it:[["Toalha de papel Malu","1",499,499],["Palitos Gina","1",149,149],["Queijo ralado Ipanema 40g","2",549,1098],["Molho de tomate Quero 240g","1",229,229],["Tomate","0,340 kg",1299,442],["Molho de tomate Quero 240g","1",229,229],["Catchup Arisco 370g","1",998,998],["Cebola","0,306 kg",899,275],["Maionese Hellmann's 200g","2",599,1198],["Batata palha Slight 60g","3",599,1797],["Salsicha","2,770 kg",1499,4152]]}
 ];
 const NT=NOTAS.reduce((s,x)=>s+x.it.reduce((a,i)=>a+i[3],0),0);
-const TRAV=[["Veículo de passeio (Chevrolet Onix)",6470],["1 x Motorista",0],["2 x Passageiro",1440],["Taxa hora marcada presencial",2373]];
-const TT=TRAV.reduce((a,i)=>a+i[1],0);
+const TRAVS=[
+ {k:"t1",t:"Travessia 1",info:"Ferry Boat · 18/12/26 13:38 · São Joaquim (Salvador) para Bom Despacho (Itaparica) · Crédito",it:[["Veículo de passeio (Chevrolet Onix)",6470],["1 x Motorista",0],["2 x Passageiro",1440],["Taxa hora marcada presencial",2373]]},
+ {k:"t2",t:"Travessia 2",info:"Ferry Boat · 20/12/26 18:47 · Bom Despacho (Itaparica) para São Joaquim (Salvador) · Crédito",it:[["Veículo de passeio (Chevrolet Onix)",9170],["1 x Motorista",0],["4 x Passageiro",3800]]}
+];
+TRAVS.forEach(x=>x.v=x.it.reduce((a,i)=>a+i[1],0));
+const TT=TRAVS.reduce((a,x)=>a+x.v,0);
 const brl=c=>"R$ "+(c/100).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=i=>document.getElementById(i);
 
-$("travBody").innerHTML=TRAV.map(i=>`<tr><td>${i[0]}</td><td class="n">${brl(i[1])}</td></tr>`).join("");
-$("travTot").textContent=brl(TT);
+$("travs").innerHTML=TRAVS.map(x=>`<h2${x.k==="t1"?"":' style="margin-top:28px"'}>${x.t}</h2><p class="note" style="margin:0 0 14px">${x.info}. Dividida só entre quem marcar ${x.t}.</p><div class="scroll" style="padding:0"><table><thead><tr><th>Item</th><th class="n">Valor</th></tr></thead><tbody>${x.it.map(i=>`<tr><td>${i[0]}</td><td class="n">${brl(i[1])}</td></tr>`).join("")}</tbody><tfoot><tr><th>Total</th><th class="n">${brl(x.v)}</th></tr></tfoot></table></div>`).join("");
 $("notas").innerHTML=NOTAS.map(x=>{const t=x.it.reduce((a,i)=>a+i[3],0);return `<details><summary><span>Nota ${x.n} · ${x.loja} · ${x.pag}</span><span>${brl(t)}</span></summary><div class="scroll"><table><thead><tr><th>Item</th><th class="n">Qtd</th><th class="n">Unit.</th><th class="n">Total</th></tr></thead><tbody>${x.it.map(i=>`<tr><td>${i[0]}</td><td class="n">${i[1]}</td><td class="n">${brl(i[2])}</td><td class="n">${brl(i[3])}</td></tr>`).join("")}</tbody></table></div></details>`}).join("");
 
 let membros=[],extras=[],db=null,col=null,colX=null,local=false,loaded=false,TOTAL=NT+TT;
 const LS="confra-membros-v1",LSX="confra-extras-v1";
 
-const KEYS=["1","2","3","x","ice","t1"];const OPT={ice:"com-ice",t1:"t1"};
+const KEYS=["1","2","3","x","ice","t1","t2"];const OPT={ice:"com-ice",t1:"t1",t2:"t2"};
 const ICE=NOTAS[0].it.filter(i=>/^51 Ice/.test(i[0])).reduce((a,i)=>a+i[3],0);
-const rot=k=>k==="x"?"Avulsos":k==="ice"?"51 Ice":k==="t1"?"Travessia 1":"Nota "+k;
+const rot=k=>k==="x"?"Avulsos":k==="ice"?"51 Ice":k[0]==="t"?TRAVS.find(x=>x.k===k).t:"Nota "+k;
 function arr(m,k,on){const cur=KEYS.filter(x=>!OPT[x]&&(x===k?on:temN(m,x)));for(const o in OPT)if(o===k?on:temN(m,o))cur.push(OPT[o]);return cur}
-function grupos(){return NOTAS.map(x=>({k:String(x.n),t:"Nota "+x.n,v:x.it.reduce((a,i)=>a+i[3],0)-(x.n===1?ICE:0)})).concat([{k:"x",t:"Avulsos",v:extras.reduce((a,x)=>a+x.valor,0)},{k:"ice",t:"51 Ice",v:ICE},{k:"t1",t:"Travessia 1",v:TT}])}
+function grupos(){return NOTAS.map(x=>({k:String(x.n),t:"Nota "+x.n,v:x.it.reduce((a,i)=>a+i[3],0)-(x.n===1?ICE:0)})).concat([{k:"x",t:"Avulsos",v:extras.reduce((a,x)=>a+x.valor,0)},{k:"ice",t:"51 Ice",v:ICE}].concat(TRAVS.map(x=>({k:x.k,t:x.t,v:x.v}))))}
 function temN(m,k){if(OPT[k])return Array.isArray(m.notas)&&m.notas.includes(OPT[k]);if(!Array.isArray(m.notas))return true;return m.notas.includes(k)}
 function partes(){
  const v=membros.map(()=>0),det=membros.map(()=>[]),semNinguem=[];
@@ -171,7 +170,7 @@ function partes(){
 function renderX(){
  const ex=extras.reduce((a,x)=>a+x.valor,0);TOTAL=NT+TT+ex;
  $("fTot").textContent=brl(TOTAL);
- $("fSub").textContent="Notas "+brl(NT)+" + travessia "+brl(TT)+(ex?" + avulsos "+brl(ex):"");
+ $("fSub").textContent="Notas "+brl(NT)+" + travessias "+brl(TT)+(ex?" + avulsos "+brl(ex):"");
  const ul=$("extras");
  ul.innerHTML=extras.length?extras.map(x=>`<li class="m x" data-id="${esc(x.id)}"><span class="nmx">${esc(x.qtd)} x ${esc(x.desc)}</span><span class="val">${brl(x.valor)}</span><button type="button" class="ghost" aria-label="Remover ${esc(x.desc)}">Remover</button></li>`).join(""):'<li class="empty">Nenhum item avulso.</li>';
 }
