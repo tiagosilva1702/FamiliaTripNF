@@ -142,9 +142,12 @@ $("notas").innerHTML=NOTAS.map(x=>{const t=x.it.reduce((a,i)=>a+i[3],0);return `
 let membros=[],extras=[],db=null,col=null,colX=null,local=false,loaded=false,TOTAL=NT;
 const LS="confra-membros-v1",LSX="confra-extras-v1";
 
-const KEYS=["1","2","3","x"];
-function grupos(){return NOTAS.map(x=>({k:String(x.n),t:"Nota "+x.n,v:x.it.reduce((a,i)=>a+i[3],0)})).concat([{k:"x",t:"Avulsos",v:extras.reduce((a,x)=>a+x.valor,0)}])}
-function temN(m,k){return Array.isArray(m.notas)?m.notas.includes(k):true}
+const KEYS=["1","2","3","x","ice"];
+const ICE=NOTAS[0].it.filter(i=>/^51 Ice/.test(i[0])).reduce((a,i)=>a+i[3],0);
+const rot=k=>k==="x"?"Avulsos":k==="ice"?"51 Ice":"Nota "+k;
+function arr(m,k,on){const cur=KEYS.filter(x=>x===k?on:temN(m,x)&&x!=="ice");if(!(k==="ice"?on:temN(m,"ice")))cur.push("sem-ice");return cur}
+function grupos(){return NOTAS.map(x=>({k:String(x.n),t:"Nota "+x.n,v:x.it.reduce((a,i)=>a+i[3],0)-(x.n===1?ICE:0)})).concat([{k:"x",t:"Avulsos",v:extras.reduce((a,x)=>a+x.valor,0)},{k:"ice",t:"51 Ice",v:ICE}])}
+function temN(m,k){if(!Array.isArray(m.notas))return true;return k==="ice"?!m.notas.includes("sem-ice"):m.notas.includes(k)}
 function partes(){
  const v=membros.map(()=>0),semNinguem=[];
  grupos().forEach(g=>{const idx=membros.map((m,i)=>temN(m,g.k)?i:-1).filter(i=>i>=0);
@@ -170,7 +173,7 @@ function render(){
  $("pBar").style.width=(n?rec/TOTAL*100:0)+"%";
  $("pRec").textContent="Recebido "+brl(rec);
  $("pFal").textContent="Falta "+brl(n?TOTAL-rec:TOTAL);
- const sn=n?v.semNinguem:[];$("nota").innerHTML=(sn.length?`<span class="warn">${sn.map(g=>g.t+" ("+brl(g.v)+")").join(", ")} sem nenhum integrante marcado: esse valor não está sendo dividido.</span> `:"")+(n?"Cada nota é dividida igualmente só entre quem está marcado nela. O centavo que sobrar vai para os primeiros da lista.":"");
+ const sn=n?v.semNinguem:[];$("nota").innerHTML=(sn.length?`<span class="warn">${sn.map(g=>g.t+" ("+brl(g.v)+")").join(", ")} sem nenhum integrante marcado: esse valor não está sendo dividido.</span> `:"")+(n?"Cada nota é dividida igualmente só entre quem está marcado nela. O 51 Ice (R$ 41,94, da nota 1) é dividido só entre quem marcou 51 Ice. O centavo que sobrar vai para os primeiros da lista.":"");
  const ul=$("lista"),focused=document.activeElement;
  if(loaded&&!n){ul.innerHTML='<li class="empty">Nenhum integrante ainda. Adicione o primeiro nome acima.</li>';return}
  const ids=new Set(membros.map(m=>m.id));
@@ -178,7 +181,7 @@ function render(){
  membros.forEach((m,i)=>{
   let li=ul.querySelector(`li[data-id="${CSS.escape(m.id)}"]`);
   if(!li){li=document.createElement("li");li.className="m";li.dataset.id=m.id;
-   li.innerHTML=`<input class="nm" type="text" maxlength="40" aria-label="Nome"><span class="val"></span><label class="ck"><input type="checkbox"><span></span></label><button type="button" class="ghost" aria-label="Remover">Remover</button><div class="nts">${KEYS.map(k=>`<label data-k="${k}"><input type="checkbox" class="ntc" data-k="${k}" id="nt${k}-${esc(m.id)}"><span>${k==="x"?"Avulsos":"Nota "+k}</span></label>`).join("")}</div>`;
+   li.innerHTML=`<input class="nm" type="text" maxlength="40" aria-label="Nome"><span class="val"></span><label class="ck"><input type="checkbox"><span></span></label><button type="button" class="ghost" aria-label="Remover">Remover</button><div class="nts">${KEYS.map(k=>`<label data-k="${k}"><input type="checkbox" class="ntc" data-k="${k}" id="nt${k}-${esc(m.id)}"><span>${rot(k)}</span></label>`).join("")}</div>`;
    li.querySelector(".nm").id="nm-"+m.id;const pc=li.querySelector("label.ck input");pc.id="pg-"+m.id;pc.classList.add("pgc")}
   if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);
   const nm=li.querySelector(".nm");if(nm!==focused)nm.value=m.nome;
@@ -248,7 +251,7 @@ $("fAdd").addEventListener("submit",e=>{
 });
 $("lista").addEventListener("change",e=>{
  const li=e.target.closest("li.m");if(!li)return;const m=membros.find(x=>x.id===li.dataset.id);if(!m)return;
- if(e.target.classList.contains("ntc")){const k=e.target.dataset.k,cur=KEYS.filter(x=>temN(m,x));const nv=e.target.checked?KEYS.filter(x=>x===k||cur.includes(x)):cur.filter(x=>x!==k);salvar({...m,notas:nv})}
+ if(e.target.classList.contains("ntc")){const k=e.target.dataset.k;salvar({...m,notas:arr(m,k,e.target.checked)})}
  else if(e.target.classList.contains("pgc")){salvar({...m,pago:e.target.checked})}
  else if(e.target.classList.contains("nm")){const v=e.target.value.trim().slice(0,40);if(v&&v!==m.nome)salvar({...m,nome:v});else e.target.value=m.nome}
 });
@@ -285,7 +288,7 @@ const timer=setTimeout(()=>{if(!loaded)$("st").textContent="Ainda não foi poss�
   render();
  },e=>{$("stx").textContent="Não foi possível acessar os itens avulsos agora."});
  col.onSnapshot(s=>{
-  membros=s.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,nome:String(x.nome||"").slice(0,40),pago:!!x.pago,criado:+x.criado||0,notas:Array.isArray(x.notas)?x.notas.map(String).filter(k=>KEYS.includes(k)):undefined}});
+  membros=s.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,nome:String(x.nome||"").slice(0,40),pago:!!x.pago,criado:+x.criado||0,notas:Array.isArray(x.notas)?x.notas.map(String).filter(k=>KEYS.includes(k)||k==="sem-ice"):undefined}});
   sortM();
   if(!s.metadata.fromCache){clearTimeout(timer);loaded=true;$("st").textContent="";$("seedBox").hidden=!(membros.length===0&&extras.length===0)}
   else if(membros.length)loaded=true;
