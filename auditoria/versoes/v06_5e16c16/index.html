@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divisão da confra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1f22);--ink:light-dark(#12282b,#eaf6f5);--mut:light-dark(#4b6266,#a6c2c0);--sea:#0e7c86;--sea2:light-dark(#e3f4f3,#12363a);--sun:#ffcc33;--red:light-dark(#c2410c,#ff9a6b);--ok:light-dark(#0e7c86,#5fd3cf);--line:light-dark(#d5e6e5,#21474b);--card:light-dark(#ffffff,#0f292c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}
+h2{font-size:26px;margin-bottom:12px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+header{background:var(--sea);color:#fff}
+header p{margin:6px 0 0;color:#d9f1ef}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.fig{background:rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.fig b{display:block;font:800 clamp(24px,5vw,38px)/1.1 "Baloo 2",sans-serif}
+.fig.hi{background:var(--sun);color:#1d1600}
+.fig span{font-size:14px;display:block}
+.prog{margin-top:18px;background:rgba(255,255,255,.2);border-radius:99px;height:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+.pix{margin-top:18px;background:#fff;color:#12282b;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.pix div{flex:1 1 200px}.pix small{display:block;font-size:13px;color:#4b6266}.pix b{font:800 22px/1.2 "Baloo 2",sans-serif}
+.pix button{background:var(--sun);color:#1d1600}
+.progt{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:14px;margin-top:6px;color:#e5f6f4}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+input[type=text]{flex:1 1 220px;font:16px Inter,sans-serif;padding:10px 14px;min-height:46px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible,label.ck:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+button{font:600 16px Inter,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--sea);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--mut);min-width:44px;padding:0 10px}
+ul{list-style:none;margin:0;padding:0}
+li.m{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+li.m.x{grid-template-columns:minmax(0,1fr) auto auto}.nmx{font-weight:600;padding:6px 4px;overflow-wrap:anywhere}
+li.m input.nm{border:0;background:transparent;font:600 17px Inter,sans-serif;color:var(--ink);padding:6px 4px;min-height:44px;width:100%;border-radius:8px}
+li.m input.nm:focus{outline:2px solid var(--sea);background:var(--sea2)}
+.val{font:800 20px "Baloo 2",sans-serif;white-space:nowrap}
+label.ck{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:99px;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;border:2px solid var(--red);color:var(--red)}
+label.ck input{width:20px;height:20px;accent-color:var(--sea);margin:0}
+.nts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;padding-left:4px}
+.nts label{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:14px;cursor:pointer;white-space:nowrap;color:var(--mut)}
+.nts label.on{background:var(--sea2);border-color:var(--sea);color:var(--ink)}
+.nts input{width:18px;height:18px;accent-color:var(--sea);margin:0}
+.warn{color:var(--red);font-weight:600}
+label.ck.pg{border-color:var(--ok);color:var(--ok);background:var(--sea2)}
+.empty{padding:26px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:14px}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.items{background:var(--sea2)}
+details{background:var(--card);border-radius:14px;margin-bottom:10px;border:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 16px;font-weight:600;display:flex;justify-content:space-between;gap:10px;min-height:44px}
+.scroll{overflow-x:auto;padding:0 16px 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:13px}
+tfoot th{color:var(--ink);font-size:16px;border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:12px;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);z-index:5}
+.toast.on{display:flex}
+.toast button{background:var(--sun);color:#1d1600;min-height:40px}
+.status{font-size:14px;color:var(--mut);min-height:20px;margin:0 0 8px}
+@media(max-width:560px){.figs{grid-template-columns:1fr 1fr}.fig.hi{grid-column:1/-1}li.m{grid-template-columns:minmax(0,1fr) auto auto}li.m .val{grid-column:1;grid-row:2;padding-left:4px}li.m label.ck{grid-column:2;grid-row:1/3}li.m .ghost{grid-column:3;grid-row:1/3}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+<script>window.fbP=new Promise(r=>{window.fbResolve=r});setTimeout(()=>window.fbResolve&&window.fbResolve(null),15000)</script>
+<script type="module" src="firebase.js"></script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Divisão da confra</h1>
+  <p>Cada nota é dividida igualmente entre os integrantes marcados nela.</p>
+  <div class="figs">
+   <div class="fig"><span>Total geral</span><b id="fTot">R$ 245,17</b><span id="fSub"></span></div>
+   <div class="fig"><span>Integrantes</span><b id="fQtd">0</b></div>
+   <div class="fig hi"><span id="fPPl">Por pessoa</span><b id="fPP">-</b></div>
+  </div>
+  <div class="prog"><i id="pBar"></i></div>
+  <div class="progt"><span id="pRec">Recebido R$ 0,00</span><span id="pFal">Falta R$ 0,00</span></div>
+  <div class="pix"><div><small>Pix para pagamento · Tiago Silva · chave celular</small><b id="pixKey">(71) 98719-2606</b></div><button type="button" id="pixBtn">Copiar chave</button></div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <h2>Integrantes</h2>
+  <form id="fAdd">
+   <input type="text" id="nome" placeholder="Nome do integrante" autocomplete="off" maxlength="40" aria-label="Nome do integrante">
+   <button type="submit">Adicionar</button>
+  </form>
+  <p class="status" id="st">Carregando integrantes...</p>
+  <p id="seedBox" hidden><button type="button" id="seedBtn">Importar a lista atual (12 integrantes e 2 itens avulsos)</button></p>
+  <ul id="lista"></ul>
+  <p class="note" id="nota"></p>
+ </div>
+</main>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Itens avulsos</h2>
+  <p class="note" style="margin:0 0 14px">Itens comprados fora das notas. O valor entra no total e na divisão.</p>
+  <form id="fExt">
+   <input type="text" id="exDesc" placeholder="Descrição do item" autocomplete="off" maxlength="60" aria-label="Descrição do item">
+   <input type="text" id="exQtd" placeholder="Qtd" value="1" autocomplete="off" maxlength="10" aria-label="Quantidade" style="flex:0 1 90px">
+   <input type="text" id="exVal" placeholder="Valor total, ex.: 12,50" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Valor do item" style="flex:0 1 160px">
+   <button type="submit">Adicionar item</button>
+  </form>
+  <p class="status" id="stx"></p>
+  <ul id="extras"></ul>
+ </div>
+</section>
+
+<section class="band items">
+ <div class="wrap">
+  <h2>Itens das notas</h2>
+  <p class="note" style="margin:0 0 14px">Itens das notas registradas, somente consulta.</p>
+  <div id="notas"></div>
+ </div>
+</section>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">Desfazer</button></div>
+
+<script>
+{
+const NOTAS=[
+ {n:1,loja:"Mercado Preço Único",pag:"Crédito",it:[["Carvão","2",799,1598],["Milhão sabor queijo 120g","2",499,998],["Acendedor carvão/lenha","2",199,398],["Acendedor carvão/lenha","1",199,199],["51 Ice limão 275ml","6",699,4194]]},
+ {n:2,loja:"Mercado Preço Único",pag:"Crédito",it:[["Tomate","0,315 kg",1399,441],["Farinha de trigo 1kg","1",549,549],["Veja lavanda 500ml","1",569,569],["Sacos para lixo","1",349,349],["Amido de milho","1",399,399],["Leite condensado Piracanjuba","1",749,749],["Leite condensado Piracanjuba","1",749,749],["Óleo de soja Soya 900ml","1",999,999],["Pão francês","18",70,1260]]},
+ {n:3,loja:"Mercado Preço Único",pag:"Crédito",it:[["Toalha de papel Malu","1",499,499],["Palitos Gina","1",149,149],["Queijo ralado Ipanema 40g","2",549,1098],["Molho de tomate Quero 240g","1",229,229],["Tomate","0,340 kg",1299,442],["Molho de tomate Quero 240g","1",229,229],["Catchup Arisco 370g","1",998,998],["Cebola","0,306 kg",899,275],["Maionese Hellmann's 200g","2",599,1198],["Batata palha Slight 60g","3",599,1797],["Salsicha","2,770 kg",1499,4152]]}
+];
+const NT=NOTAS.reduce((s,x)=>s+x.it.reduce((a,i)=>a+i[3],0),0);
+const brl=c=>"R$ "+(c/100).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=i=>document.getElementById(i);
+
+$("notas").innerHTML=NOTAS.map(x=>{const t=x.it.reduce((a,i)=>a+i[3],0);return `<details><summary><span>Nota ${x.n} · ${x.loja} · ${x.pag}</span><span>${brl(t)}</span></summary><div class="scroll"><table><thead><tr><th>Item</th><th class="n">Qtd</th><th class="n">Unit.</th><th class="n">Total</th></tr></thead><tbody>${x.it.map(i=>`<tr><td>${i[0]}</td><td class="n">${i[1]}</td><td class="n">${brl(i[2])}</td><td class="n">${brl(i[3])}</td></tr>`).join("")}</tbody></table></div></details>`}).join("");
+
+let membros=[],extras=[],db=null,col=null,colX=null,local=false,loaded=false,TOTAL=NT;
+const LS="confra-membros-v1",LSX="confra-extras-v1";
+
+const KEYS=["1","2","3","x","ice"];
+const ICE=NOTAS[0].it.filter(i=>/^51 Ice/.test(i[0])).reduce((a,i)=>a+i[3],0);
+const rot=k=>k==="x"?"Avulsos":k==="ice"?"51 Ice":"Nota "+k;
+function arr(m,k,on){const cur=KEYS.filter(x=>x!=="ice"&&(x===k?on:temN(m,x)));if(k==="ice"?on:temN(m,"ice"))cur.push("com-ice");return cur}
+function grupos(){return NOTAS.map(x=>({k:String(x.n),t:"Nota "+x.n,v:x.it.reduce((a,i)=>a+i[3],0)-(x.n===1?ICE:0)})).concat([{k:"x",t:"Avulsos",v:extras.reduce((a,x)=>a+x.valor,0)},{k:"ice",t:"51 Ice",v:ICE}])}
+function temN(m,k){if(k==="ice")return Array.isArray(m.notas)&&m.notas.includes("com-ice");if(!Array.isArray(m.notas))return true;return m.notas.includes(k)}
+function partes(){
+ const v=membros.map(()=>0),semNinguem=[];
+ grupos().forEach(g=>{const idx=membros.map((m,i)=>temN(m,g.k)?i:-1).filter(i=>i>=0);
+  if(!idx.length){if(g.v>0)semNinguem.push(g);return}
+  const b=Math.floor(g.v/idx.length),r=g.v-b*idx.length;idx.forEach((i,j)=>v[i]+=b+(j<r?1:0))});
+ v.semNinguem=semNinguem;return v}
+
+function renderX(){
+ const ex=extras.reduce((a,x)=>a+x.valor,0);TOTAL=NT+ex;
+ $("fTot").textContent=brl(TOTAL);
+ $("fSub").textContent=ex?"Notas "+brl(NT)+" + avulsos "+brl(ex):"";
+ const ul=$("extras");
+ ul.innerHTML=extras.length?extras.map(x=>`<li class="m x" data-id="${esc(x.id)}"><span class="nmx">${esc(x.qtd)} x ${esc(x.desc)}</span><span class="val">${brl(x.valor)}</span><button type="button" class="ghost" aria-label="Remover ${esc(x.desc)}">Remover</button></li>`).join(""):'<li class="empty">Nenhum item avulso.</li>';
+}
+function render(){
+ renderX();
+ const v=partes(),n=membros.length;
+ $("fQtd").textContent=n;
+ const mn=n?Math.min(...v):0,mx=n?Math.max(...v):0;
+ $("fPP").textContent=!n?"-":mn===mx?brl(mx):brl(mn)+" a "+brl(mx);
+ $("fPPl").textContent=n&&mn!==mx?"Por pessoa (varia)":"Por pessoa";
+ let rec=0;membros.forEach((m,i)=>{if(m.pago)rec+=v[i]});
+ $("pBar").style.width=(n?rec/TOTAL*100:0)+"%";
+ $("pRec").textContent="Recebido "+brl(rec);
+ $("pFal").textContent="Falta "+brl(n?TOTAL-rec:TOTAL);
+ const sn=n?v.semNinguem:[];$("nota").innerHTML=(sn.length?`<span class="warn">${sn.map(g=>g.t+" ("+brl(g.v)+")").join(", ")} sem nenhum integrante marcado: esse valor não está sendo dividido.</span> `:"")+(n?"Cada nota é dividida igualmente só entre quem está marcado nela. O 51 Ice (R$ 41,94, da nota 1) é dividido só entre quem marcou 51 Ice. O centavo que sobrar vai para os primeiros da lista.":"");
+ const ul=$("lista"),focused=document.activeElement;
+ if(loaded&&!n){ul.innerHTML='<li class="empty">Nenhum integrante ainda. Adicione o primeiro nome acima.</li>';return}
+ const ids=new Set(membros.map(m=>m.id));
+ [...ul.children].forEach(li=>{if(!ids.has(li.dataset.id))li.remove()});
+ membros.forEach((m,i)=>{
+  let li=ul.querySelector(`li[data-id="${CSS.escape(m.id)}"]`);
+  if(!li){li=document.createElement("li");li.className="m";li.dataset.id=m.id;
+   li.innerHTML=`<input class="nm" type="text" maxlength="40" aria-label="Nome"><span class="val"></span><label class="ck"><input type="checkbox"><span></span></label><button type="button" class="ghost" aria-label="Remover">Remover</button><div class="nts">${KEYS.map(k=>`<label data-k="${k}"><input type="checkbox" class="ntc" data-k="${k}" id="nt${k}-${esc(m.id)}"><span>${rot(k)}</span></label>`).join("")}</div>`;
+   li.querySelector(".nm").id="nm-"+m.id;const pc=li.querySelector("label.ck input");pc.id="pg-"+m.id;pc.classList.add("pgc")}
+  if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);
+  const nm=li.querySelector(".nm");if(nm!==focused)nm.value=m.nome;
+  li.querySelector(".val").textContent=brl(v[i]);
+  li.querySelectorAll(".nts label").forEach(l=>{const on=temN(m,l.dataset.k);l.querySelector("input").checked=on;l.classList.toggle("on",on)});
+  const ck=li.querySelector("label.ck input"),lb=li.querySelector("label.ck");
+  ck.checked=!!m.pago;lb.classList.toggle("pg",!!m.pago);lb.querySelector("span").textContent="Pago";
+  li.querySelector(".ghost").setAttribute("aria-label","Remover "+m.nome);
+ });
+ [...ul.querySelectorAll(".empty")].forEach(e=>e.remove());
+}
+
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(membros));localStorage.setItem(LSX,JSON.stringify(extras))}catch(e){}}
+function sortM(){membros.sort((a,b)=>(a.criado||0)-(b.criado||0)||String(a.id).localeCompare(b.id))}
+function fail(e){$("st").textContent="Não foi possível salvar a alteração. Tente de novo."}
+
+async function salvar(m){
+ if(local){const i=membros.findIndex(x=>x.id===m.id);if(i<0)membros.push(m);else membros[i]=m;sortM();saveLocal();render();return}
+ try{await col.doc(m.id).set({nome:m.nome,pago:!!m.pago,criado:m.criado,notas:Array.isArray(m.notas)?m.notas:["1","2","3","x"]})}catch(e){fail(e)}
+}
+async function remover(id){
+ if(local){membros=membros.filter(x=>x.id!==id);saveLocal();render();return}
+ try{await col.doc(id).delete()}catch(e){fail(e)}
+}
+
+async function salvarX(x){
+ if(local){extras.push(x);extras.sort((a,b)=>a.criado-b.criado);saveLocal();render();return}
+ try{await colX.doc(x.id).set({desc:x.desc,qtd:x.qtd||"1",valor:x.valor,criado:x.criado})}catch(e){$("stx").textContent="Não foi possível salvar o item. Tente de novo."}
+}
+async function removerX(id){
+ if(local){extras=extras.filter(x=>x.id!==id);saveLocal();render();return}
+ try{await colX.doc(id).delete()}catch(e){$("stx").textContent="Não foi possível remover o item. Tente de novo."}
+}
+function parseV(t){t=String(t).replace(/R\$|\s/g,"");if(t.includes(","))t=t.replace(/\./g,"").replace(",",".");if(!/^\d+(\.\d{1,2})?$/.test(t))return 0;return Math.round(parseFloat(t)*100)}
+$("exVal").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").replace(/^0+/,"").slice(0,9);e.target.value=d?brl(+d).slice(3):"";});
+$("pixBtn").addEventListener("click",async()=>{const k="71987192606",b=$("pixBtn");let ok=false;
+ try{await navigator.clipboard.writeText(k);ok=true}catch(e){try{const t=document.createElement("textarea");t.value=k;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();ok=document.execCommand("copy");t.remove()}catch(e2){}}
+ b.textContent=ok?"Chave copiada":"Copie: 71987192606";setTimeout(()=>b.textContent="Copiar chave",2500)});
+$("fExt").addEventListener("submit",e=>{
+ e.preventDefault();if(!loaded)return;
+ const desc=$("exDesc").value.trim().slice(0,60),valor=parseV($("exVal").value);
+ if(!desc){$("stx").textContent="Informe a descrição do item.";$("exDesc").focus();return}
+ if(!valor){$("stx").textContent="Informe um valor válido, por exemplo 12,50.";$("exVal").focus();return}
+ $("stx").textContent="";
+ const qtd=$("exQtd").value.trim().slice(0,10)||"1";
+ const x={id:"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),desc,qtd,valor,criado:Date.now()};
+ $("exDesc").value="";$("exVal").value="";$("exQtd").value="1";$("exDesc").focus();
+ if(!local){extras.push(x);render()}
+ salvarX(x);
+});
+$("extras").addEventListener("click",e=>{
+ const b=e.target.closest(".ghost");if(!b)return;const li=b.closest("li");const x=extras.find(y=>y.id===li.dataset.id);if(!x)return;
+ removerX(x.id);toast(x.desc+" removido.",{...x,_x:1});
+});
+
+let tt=null,undoM=null;
+function toast(msg,m){$("tMsg").textContent=msg;undoM=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000)}
+$("tUndo").addEventListener("click",()=>{if(undoM){if(undoM._x){const{_x,...x}=undoM;salvarX(x)}else salvar(undoM)}undoM=null;$("toast").classList.remove("on")});
+
+$("fAdd").addEventListener("submit",e=>{
+ e.preventDefault();if(!loaded)return;
+ const nome=$("nome").value.trim().slice(0,40);if(!nome)return;
+ const m={id:"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome,pago:false,criado:Date.now(),notas:["1","2","3","x"]};
+ $("nome").value="";$("nome").focus();
+ if(!local){membros.push(m);render()}
+ salvar(m);
+});
+$("lista").addEventListener("change",e=>{
+ const li=e.target.closest("li.m");if(!li)return;const m=membros.find(x=>x.id===li.dataset.id);if(!m)return;
+ if(e.target.classList.contains("ntc")){const k=e.target.dataset.k;salvar({...m,notas:arr(m,k,e.target.checked)})}
+ else if(e.target.classList.contains("pgc")){salvar({...m,pago:e.target.checked})}
+ else if(e.target.classList.contains("nm")){const v=e.target.value.trim().slice(0,40);if(v&&v!==m.nome)salvar({...m,nome:v});else e.target.value=m.nome}
+});
+$("lista").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("nm"))e.target.blur()});
+$("lista").addEventListener("click",e=>{
+ const b=e.target.closest(".ghost");if(!b)return;const li=b.closest("li.m");const m=membros.find(x=>x.id===li.dataset.id);if(!m)return;
+ remover(m.id);toast(m.nome+" removido.",{...m});
+});
+
+
+function usarLocal(){
+ local=true;loaded=true;
+ try{membros=JSON.parse(localStorage.getItem(LS)||"[]").filter(m=>m&&m.id&&m.nome)}catch(e){membros=[]}
+ try{extras=JSON.parse(localStorage.getItem(LSX)||"[]").filter(x=>x&&x.id&&x.desc&&x.valor>0).map(x=>({...x,qtd:String(x.qtd||"1")}))}catch(e){extras=[]}
+ sortM();$("st").textContent="Firebase não configurado: salvando apenas neste navegador.";render();
+}
+
+const SEED={"membros": [["mmxx75lyvb3td", "Tiago", 1797852830071, null], ["mmxx75qlefnsl", "Rosi", 1797852836066, null], ["mmxx75vdycb37", "Calebe", 1797852842278, null], ["mmxx75ycpg1k7", "Gabi", 1797852846121, null], ["mmxx760u04i2l", "Lean", 1797852849336, null], ["mmxx762tn16iq", "Daí", 1797852851915, null], ["mmxx765lwn2zj", "Ilana", 1797852855524, null], ["mmxx76ah0jr9l", "Mila", 1797852861828, null], ["mmxx76dd6rccm", "Nick", 1797852865578, ["2", "3", "x"]], ["mmxx76g3p463q", "Leilane", 1797852869125, ["2", "3", "x"]], ["mmxx76n903ppr", "Jamile", 1797852878388, null], ["mmxx76sxbwij2", "Mari", 1797852885743, null]], "extras": [["xmxx79rn9fhka", "Lavagem do carro", "1", 4500, 1797853024053], ["xmxx7abwil6jy", "Combustível", "1", 12000, 1797853050306]]};
+$("seedBtn").addEventListener("click",async()=>{
+ $("seedBtn").disabled=true;
+ try{for(const[id,nome,criado,notas]of SEED.membros)await col.doc(id).set({nome,pago:false,criado,notas:notas||["1","2","3","x"]});
+  for(const[id,desc,qtd,valor,criado]of SEED.extras)await colX.doc(id).set({desc,qtd,valor,criado});
+  $("seedBox").hidden=true}catch(e){$("st").textContent="Não foi possível importar. Tente de novo.";$("seedBtn").disabled=false}
+});
+render();
+const timer=setTimeout(()=>{if(!loaded)$("st").textContent="Ainda não foi possível carregar os integrantes salvos."},10000);
+(async()=>{
+ try{db=await window.fbP}catch(e){db=null}
+ if(!db){clearTimeout(timer);usarLocal();return}
+ col=db.collection("membros");colX=db.collection("extras");
+ colX.onSnapshot(s=>{
+  extras=s.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,desc:String(x.desc||"").slice(0,60),qtd:String(x.qtd||"1").slice(0,10),valor:Math.max(0,Math.round(+x.valor||0)),criado:+x.criado||0}}).filter(x=>x.desc&&x.valor>0);
+  extras.sort((a,b)=>a.criado-b.criado||a.id.localeCompare(b.id));
+  render();
+ },e=>{$("stx").textContent="Não foi possível acessar os itens avulsos agora."});
+ col.onSnapshot(s=>{
+  membros=s.docs.filter(d=>d.exists).map(d=>{const x=d.data()||{};return{id:d.id,nome:String(x.nome||"").slice(0,40),pago:!!x.pago,criado:+x.criado||0,notas:Array.isArray(x.notas)?x.notas.map(String).filter(k=>(KEYS.includes(k)&&k!=="ice")||k==="com-ice"):undefined}});
+  sortM();
+  if(!s.metadata.fromCache){clearTimeout(timer);loaded=true;$("st").textContent="";$("seedBox").hidden=!(membros.length===0&&extras.length===0)}
+  else if(membros.length)loaded=true;
+  render();
+ },e=>{clearTimeout(timer);loaded=true;$("st").textContent="Não foi possível acessar os dados salvos agora.";render()});
+})();
+}
+</script>
+</body>
+</html>
